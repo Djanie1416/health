@@ -9,6 +9,9 @@ import ProductCard, { type Product } from '../components/epharmacy/ProductCard';
 import PharmacistAssistant from '../components/epharmacy/PharmacistAssistant';
 import OrderHistoryPanel from '../components/epharmacy/OrderHistoryPanel';
 import HealthTips from '../components/epharmacy/HealthTips';
+import UploadPrescription from '../components/epharmacy/UploadPrescription';
+import PharmacyLocator from '../components/epharmacy/PharmacyLocator';
+import VerifyItem from '../components/epharmacy/VerifyItem';
 
 const EPharmacyDashboard: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -118,6 +121,10 @@ const EPharmacyDashboard: React.FC = () => {
     setPrescriptions(prev => [...prev, newPrescription]);
   };
 
+  const [showUploadModal, setShowUploadModal] = useState(false)
+  const [showLocator, setShowLocator] = useState(false)
+  const [showVerifyModal, setShowVerifyModal] = useState(false)
+
   const toggleReminder = (id: string) => {
     setPrescriptions(prev =>
       prev.map(p => p.id === id ? { ...p, reminderSet: !p.reminderSet } : p)
@@ -175,10 +182,16 @@ const EPharmacyDashboard: React.FC = () => {
             <h4 style={{ margin: 0 }}>Quick Actions</h4>
             <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <button style={{ padding: '10px', borderRadius: 8, background: '#111827', color: '#fff', border: 'none' }}>Refill request</button>
-              <button style={{ padding: '10px', borderRadius: 8, background: '#fff', color: '#111827', border: '1px solid #e5e7eb' }}>Upload prescription</button>
-              <button style={{ padding: '10px', borderRadius: 8, background: '#fff', color: '#111827', border: '1px solid #e5e7eb' }}>Pharmacy locator</button>
+              <button onClick={()=>setShowUploadModal(true)} style={{ padding: '10px', borderRadius: 8, background: '#fff', color: '#111827', border: '1px solid #e5e7eb' }}>Upload prescription</button>
+              <button onClick={()=>setShowVerifyModal(true)} style={{ padding: '10px', borderRadius: 8, background: '#fff', color: '#111827', border: '1px solid #e5e7eb' }}>Verify / Scan item</button>
+              <button onClick={()=>setShowLocator(p=>!p)} style={{ padding: '10px', borderRadius: 8, background: '#fff', color: '#111827', border: '1px solid #e5e7eb' }}>{showLocator ? 'Hide locator' : 'Pharmacy locator'}</button>
             </div>
           </div>
+          {showLocator && (
+            <div style={{ marginTop: 10 }}>
+              <PharmacyLocator />
+            </div>
+          )}
           <HealthTips />
         </aside>
 
@@ -248,6 +261,8 @@ const EPharmacyDashboard: React.FC = () => {
         onAddPrescription={addPrescription}
         onToggleReminder={toggleReminder}
       />
+      <UploadPrescription open={showUploadModal} onClose={()=>setShowUploadModal(false)} onUpload={(p)=>{ addPrescription(p); }} />
+      <VerifyItem open={showVerifyModal} onClose={()=>setShowVerifyModal(false)} />
       </div>
     </div>
   );

@@ -25,8 +25,7 @@ const ProductCard: React.FC<{ product: Product; onAdd: (id: string) => void }> =
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
           <div style={{ fontSize: '.85rem', color: '#6b7280' }}>{product.pharmacies?.length ?? 0} stores</div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button disabled style={{ padding: '8px 10px', borderRadius: 6, border: 'none', background: '#ef4444', color: 'white' }}>Buy Now</button>
-            
+            <PayAndAddButton product={product} onAdd={onAdd} label="Buy Now" />
           </div>
         </div>
         {/* Payment errors are handled inside modal; nothing to show here */}
@@ -37,7 +36,7 @@ const ProductCard: React.FC<{ product: Product; onAdd: (id: string) => void }> =
 
 export default ProductCard
 
-const PayAndAddButton: React.FC<{ product: Product, onAdd: (id:string)=>void }> = ({ product, onAdd }) => {
+const PayAndAddButton: React.FC<{ product: Product, onAdd: (id:string)=>void, label?: string }> = ({ product, onAdd, label }) => {
   const [open, setOpen] = useState(false)
   const [processing, setProcessing] = useState(false)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
@@ -55,8 +54,8 @@ const PayAndAddButton: React.FC<{ product: Product, onAdd: (id:string)=>void }> 
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <button onClick={() => setOpen(true)} disabled={processing} style={{ padding: '8px 10px', borderRadius: 6, border: 'none', background: '#111827', color: 'white' }}>
-        {processing ? 'Adding...' : 'Pay & Add'}
+      <button onClick={() => setOpen(true)} disabled={processing} style={{ padding: '8px 10px', borderRadius: 6, border: 'none', background: '#ef4444', color: 'white' }}>
+        {processing ? 'Processing...' : (label ?? 'Pay & Add')}
       </button>
       {successMsg && <div style={{ color: '#10b981', fontSize: '.8rem' }}>{successMsg}</div>}
       <PaymentModal open={open} amountCents={Math.round(parseFloat(product.price.replace('₵',''))*100)} onCancel={() => setOpen(false)} onSuccess={handleSuccess} />

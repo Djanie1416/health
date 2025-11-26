@@ -47,6 +47,15 @@ const Navbar = () => {
           borderRadius: '6px',
           transition: 'background-color 0.2s'
         }} className="nav-link">Home</Link>
+        <Link to="/digital-twin" style={{
+          color: 'var(--text-dark)',
+          textDecoration: 'none',
+          fontWeight: '500',
+          fontSize: '0.9rem',
+          padding: '0.4rem 0.8rem',
+          borderRadius: '6px',
+          transition: 'background-color 0.2s'
+        }} className="nav-link">Digital Twin</Link>
         <Link to="/consult-doctor" style={{
           color: 'var(--text-dark)',
           textDecoration: 'none',
@@ -188,6 +197,12 @@ const Navbar = () => {
             borderRadius: '6px',
             transition: 'background-color 0.2s'
           }} onClick={() => setIsMenuOpen(false)}>Dashboard</Link>
+          <Link to="/digital-twin" style={{
+            padding: '0.75rem 1rem',
+            color: 'var(--text-dark)',
+            textDecoration: 'none',
+            borderRadius: '6px'
+          }} onClick={() => setIsMenuOpen(false)}>Digital Twin</Link>
           <Link to="/consult-doctor" style={{
             padding: '0.75rem 1rem',
             color: 'var(--text-dark)',

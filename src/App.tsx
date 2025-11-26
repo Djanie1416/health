@@ -15,6 +15,7 @@ import Contact from './pages/Contact';
 import ConsultDoctor from './pages/ConsultDoctor';
 import HealthInsurance from './pages/HealthInsurance';
 import OutbreakRadar from './pages/OutbreakRadar';
+import DigitalTwin from './pages/DigitalTwin';
 
 function App() {
   return (
@@ -36,6 +37,7 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/consult-doctor" element={<ConsultDoctor />} />
             <Route path="/health-insurance" element={<HealthInsurance />} />
+            <Route path="/digital-twin" element={<DigitalTwin />} />
             <Route path="/outbreak-radar" element={<OutbreakRadar />} />
           </Routes>
           <SocialMediaSidebar />

@@ -69,7 +69,7 @@ const PaymentModal: React.FC<Props> = ({ open, amountCents, onCancel, onSuccess 
               <input value={cvc} onChange={e=>setCvc(e.target.value)} placeholder="CVC" style={{ padding: 10, borderRadius: 8, border: '1px solid #e5e7eb' }} />
               <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, marginTop: 8, justifyContent: 'flex-end' }}>
                 <button onClick={onCancel} disabled={loading} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #e5e7eb' }}>Cancel</button>
-                <button onClick={doCard} disabled={loading} style={{ padding: '8px 12px', borderRadius: 8, border: 'none', background: '#111827', color: 'white' }}>{loading ? 'Processing...' : 'Pay & Add'}</button>
+                <button onClick={doCard} disabled={loading} style={{ padding: '8px 12px', borderRadius: 8, border: 'none', background: '#ef4444', color: 'white' }}>{loading ? 'Processing...' : 'Pay & Add'}</button>
               </div>
             </div>
           ) : (
@@ -83,7 +83,7 @@ const PaymentModal: React.FC<Props> = ({ open, amountCents, onCancel, onSuccess 
               <input value={phone} onChange={(e)=>setPhone(e.target.value)} placeholder="Mobile number (example: 233501234567)" style={{ padding: 10, borderRadius: 8, border: '1px solid #e5e7eb' }} />
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
                 <button onClick={onCancel} disabled={loading} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #e5e7eb' }}>Cancel</button>
-                <button onClick={doMomo} disabled={loading} style={{ padding: '8px 12px', borderRadius: 8, border: 'none', background: '#111827', color: 'white' }}>{loading ? 'Processing...' : 'Pay & Add (MOMO)'}</button>
+                <button onClick={doMomo} disabled={loading} style={{ padding: '8px 12px', borderRadius: 8, border: 'none', background: '#ef4444', color: 'white' }}>{loading ? 'Processing...' : 'Pay & Add (MOMO)'}</button>
               </div>
             </div>
           )}

@@ -31,7 +31,8 @@ export async function processCardPayment(amountCents: number, cardNumber: string
 
   // include amount and masked holder for better dummy record
   const masked = cardNumber.slice(-4).padStart(cardNumber.length, '*')
-  return { success: true, transactionId: `CARD-${amountCents}-${Date.now()}-${masked.slice(-4)}`, message: 'Payment successful' }
+  const initials = cardholder.split(' ').map((p)=>p[0]).join('').toUpperCase().slice(0,4) || 'NA'
+  return { success: true, transactionId: `CARD-${amountCents}-${initials}-${Date.now()}-${masked.slice(-4)}`, message: `Payment successful for ${cardholder}` }
 }
 
 // Process a mock mobile money payment
