@@ -1,5 +1,4 @@
-import React from 'react';
-
+// AdvertBar is a pure presentational component — no React import needed with the automatic JSX runtime
 const AdvertBar = () => {
   return (
     <div style={{

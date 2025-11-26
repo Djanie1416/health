@@ -1,8 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import Navbar from '../components/Navbar';
 import Cart, { type CartItem } from '../components/Cart';
 import DeliveryTracker, { type Order } from '../components/DeliveryTracker';
 import PrescriptionManager, { type Prescription } from '../components/PrescriptionManager';
+import CategoryList from '../components/epharmacy/CategoryList';
+import FeaturedCarousel from '../components/epharmacy/FeaturedCarousel';
+import FilterBar from '../components/epharmacy/FilterBar';
+import ProductCard, { type Product } from '../components/epharmacy/ProductCard';
+import PharmacistAssistant from '../components/epharmacy/PharmacistAssistant';
+import OrderHistoryPanel from '../components/epharmacy/OrderHistoryPanel';
+import HealthTips from '../components/epharmacy/HealthTips';
 
 const EPharmacyDashboard: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -34,21 +40,28 @@ const EPharmacyDashboard: React.FC = () => {
     localStorage.setItem('prescriptions', JSON.stringify(prescriptions));
   }, [prescriptions]);
 
+  // Load product catalog from service
+  const [products, setProducts] = useState<Product[]>([])
+  useEffect(() => {
+    import('../services/products').then(mod => {
+      mod.getProducts(160).then(setProducts)
+    })
+  }, [])
+
   // Simulate stock checking
   useEffect(() => {
     const stocks: { [key: string]: { [pharmacy: string]: number } } = {};
-    drugs.forEach(drug => {
+    products.forEach(drug => {
       stocks[drug.id] = {};
-      drug.pharmacies.forEach(pharmacy => {
+      (drug.pharmacies ?? []).forEach(pharmacy => {
         const pharmacyName = pharmacy.split(' - ')[0];
         stocks[drug.id][pharmacyName] = Math.floor(Math.random() * 50) + 1; // Random stock between 1-50
       });
     });
-    // Note: drugStocks state removed, but keeping the logic for potential future use
-  }, []);
+  }, [products]);
 
   const addToCart = (drugId: string) => {
-    const drug = drugs.find(d => d.id === drugId);
+    const drug = products.find(d => d.id === drugId);
     if (!drug) return;
 
     setCart(prevCart => {
@@ -111,52 +124,9 @@ const EPharmacyDashboard: React.FC = () => {
     );
   };
 
-  const drugs = [
-    {
-      id: '1',
-      name: 'Paracetamol 500mg',
-      price: '₵15.00',
-      pharmacies: ['PharmaPlus - ₵15.00', 'MediCare - ₵16.50', 'HealthHub - ₵14.80'],
-      substitutes: ['Ibuprofen 400mg', 'Aspirin 300mg']
-    },
-    {
-      id: '2',
-      name: 'Amoxicillin 500mg',
-      price: '₵25.00',
-      pharmacies: ['PharmaPlus - ₵25.00', 'MediCare - ₵26.00', 'HealthHub - ₵24.50'],
-      substitutes: ['Cephalexin 500mg', 'Azithromycin 500mg']
-    },
-    {
-      id: '3',
-      name: 'Omeprazole 20mg',
-      price: '₵18.00',
-      pharmacies: ['PharmaPlus - ₵18.00', 'MediCare - ₵19.00', 'HealthHub - ₵17.50'],
-      substitutes: ['Pantoprazole 20mg', 'Lansoprazole 15mg']
-    },
-    {
-      id: '4',
-      name: 'Metformin 500mg',
-      price: '₵12.00',
-      pharmacies: ['PharmaPlus - ₵12.00', 'MediCare - ₵13.00', 'HealthHub - ₵11.80'],
-      substitutes: ['Glipizide 5mg', 'Sitagliptin 50mg']
-    },
-    {
-      id: '5',
-      name: 'Amlodipine 5mg',
-      price: '₵20.00',
-      pharmacies: ['PharmaPlus - ₵20.00', 'MediCare - ₵21.00', 'HealthHub - ₵19.50'],
-      substitutes: ['Lisinopril 10mg', 'Losartan 50mg']
-    },
-    {
-      id: '6',
-      name: 'Simvastatin 20mg',
-      price: '₵22.00',
-      pharmacies: ['PharmaPlus - ₵22.00', 'MediCare - ₵23.00', 'HealthHub - ₵21.50'],
-      substitutes: ['Atorvastatin 10mg', 'Pravastatin 20mg']
-    }
-  ];
+  // products loaded from service
 
-  const filteredDrugs = drugs.filter(drug =>
+  const filteredDrugs = products.filter(drug =>
     drug.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -197,91 +167,80 @@ const EPharmacyDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Search Bar */}
-      <div style={{ marginBottom: '30px' }}>
-        <input
-          type="text"
-          placeholder="Search for medicines..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{
-            width: '100%',
-            padding: '12px',
-            fontSize: '16px',
-            border: '1px solid #ddd',
-            borderRadius: '8px',
-            outline: 'none',
-            boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-          }}
-        />
+      {/* New layout: left sidebar, center content, right tools */}
+      <div style={{ display: 'grid', gridTemplateColumns: '270px 1fr 360px', gap: 18 }}>
+        <aside style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <CategoryList onSelect={(c)=>setSearchTerm(c)} />
+          <div style={{ background: 'white', padding: 12, borderRadius: 8, border: '1px solid #e5e7eb' }}>
+            <h4 style={{ margin: 0 }}>Quick Actions</h4>
+            <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <button style={{ padding: '10px', borderRadius: 8, background: '#111827', color: '#fff', border: 'none' }}>Refill request</button>
+              <button style={{ padding: '10px', borderRadius: 8, background: '#fff', color: '#111827', border: '1px solid #e5e7eb' }}>Upload prescription</button>
+              <button style={{ padding: '10px', borderRadius: 8, background: '#fff', color: '#111827', border: '1px solid #e5e7eb' }}>Pharmacy locator</button>
+            </div>
+          </div>
+          <HealthTips />
+        </aside>
+
+        <main>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+            <div style={{ flex: 1 }}>
+              <input
+                type="text"
+                placeholder="Search for medicines, symptoms or brands..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  fontSize: '15px',
+                  border: '1px solid #ddd',
+                  borderRadius: '8px',
+                  outline: 'none'
+                }}
+              />
+            </div>
+            <div style={{ width: 320, marginLeft: 12 }}>
+              <FeaturedCarousel />
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 12 }}>
+            <FilterBar />
+          </div>
+
+          {/* Product list */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 14 }}>
+            {filteredDrugs.map(d => (
+              <ProductCard key={d.id} product={d} onAdd={addToCart} />
+            ))}
+          </div>
+
+          {filteredDrugs.length === 0 && (
+            <p style={{ textAlign: 'center', fontSize: '18px', color: '#666', marginTop: '30px' }}>
+              No medicines found matching your search.
+            </p>
+          )}
+        </main>
+
+        <aside style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ position: 'sticky', top: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <Cart items={cart} onAdd={addToCart} onRemove={removeFromCart} onCheckout={checkout} />
+            <OrderHistoryPanel orders={orders} />
+            <PharmacistAssistant />
+            <DeliveryTracker orders={orders} onUpdateOrder={updateOrder} />
+          </div>
+        </aside>
       </div>
 
       {/* Drugs Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '20px' }}>
-        {filteredDrugs.map((drug) => (
-          <div key={drug.id} style={{
-            backgroundColor: '#fff',
-            padding: '20px',
-            borderRadius: '12px',
-            boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-            border: '1px solid #e0e0e0'
-          }}>
-            <h3 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '10px', color: '#333' }}>{drug.name}</h3>
-            <p style={{ fontSize: '18px', fontWeight: 'bold', color: '#28a745', marginBottom: '15px' }}>Price: {drug.price}</p>
-
-            <div style={{ marginBottom: '15px' }}>
-              <h4 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '8px', color: '#555' }}>Available at:</h4>
-              <ul style={{ listStyle: 'none', padding: 0 }}>
-                {drug.pharmacies.map((pharmacy, index) => (
-                  <li key={index} style={{ fontSize: '14px', color: '#666', marginBottom: '4px' }}>
-                    • {pharmacy}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div style={{ marginBottom: '20px' }}>
-              <h4 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '8px', color: '#555' }}>Substitutes:</h4>
-              <ul style={{ listStyle: 'none', padding: 0 }}>
-                {drug.substitutes.map((substitute, index) => (
-                  <li key={index} style={{ fontSize: '14px', color: '#666', marginBottom: '4px' }}>
-                    • {substitute}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <button
-              onClick={() => addToCart(drug.id)}
-              style={{
-                backgroundColor: '#007bff',
-                color: '#fff',
-                padding: '12px 20px',
-                borderRadius: '8px',
-                border: 'none',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                width: '100%',
-                fontSize: '16px'
-              }}
-            >
-              Add to Cart
-            </button>
-          </div>
-        ))}
-      </div>
+      {/* bottom duplicate grid removed — products are shown above using ProductCard */}
 
       {filteredDrugs.length === 0 && (
         <p style={{ textAlign: 'center', fontSize: '18px', color: '#666', marginTop: '50px' }}>
           No medicines found matching your search.
         </p>
       )}
-
-      {/* Cart Component */}
-      <Cart items={cart} onAdd={addToCart} onRemove={removeFromCart} onCheckout={checkout} />
-
-      {/* Delivery Tracker Component */}
-      <DeliveryTracker orders={orders} onUpdateOrder={updateOrder} />
 
       {/* Prescription Manager Component */}
       <PrescriptionManager

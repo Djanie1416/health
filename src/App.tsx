@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import SocialMediaSidebar from './components/SocialMediaSidebar.tsx';
 import HomeScreen from './pages/HomeScreen';
 import Welcome from './pages/Welcome';
 import Login from './pages/Login';
@@ -13,13 +14,14 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import ConsultDoctor from './pages/ConsultDoctor';
 import HealthInsurance from './pages/HealthInsurance';
+import OutbreakRadar from './pages/OutbreakRadar';
 
 function App() {
   return (
     <Router>
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
         <Navbar />
-        <div style={{ flex: 1 }}>
+        <div style={{ flex: 1, position: 'relative' }}>
           <Routes>
             <Route path="/" element={<HomeScreen />} />
             <Route path="/welcome" element={<Welcome />} />
@@ -34,7 +36,9 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/consult-doctor" element={<ConsultDoctor />} />
             <Route path="/health-insurance" element={<HealthInsurance />} />
+            <Route path="/outbreak-radar" element={<OutbreakRadar />} />
           </Routes>
+          <SocialMediaSidebar />
         </div>
       </div>
     </Router>

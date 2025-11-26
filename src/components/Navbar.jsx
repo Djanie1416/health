@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -57,8 +56,6 @@ const Navbar = () => {
           borderRadius: '6px',
           transition: 'background-color 0.2s'
         }} className="nav-link">Consult Doctor</Link>
-
-
         <Link to="/e-pharmacy" style={{
           color: 'var(--text-dark)',
           textDecoration: 'none',
@@ -77,6 +74,15 @@ const Navbar = () => {
           borderRadius: '6px',
           transition: 'background-color 0.2s'
         }} className="nav-link">Services</Link>
+        <Link to="/outbreak-radar" style={{
+          color: 'var(--text-dark)',
+          textDecoration: 'none',
+          fontWeight: '500',
+          fontSize: '0.9rem',
+          padding: '0.4rem 0.8rem',
+          borderRadius: '6px',
+          transition: 'background-color 0.2s'
+        }} className="nav-link">Outbreak Radar</Link>
         <Link to="/health-insurance" style={{
           color: 'var(--text-dark)',
           textDecoration: 'none',
@@ -128,7 +134,7 @@ const Navbar = () => {
           textDecoration: 'none',
           fontWeight: '600',
           fontSize: '0.9rem',
-          padding: '0.4rem 0.8rem',
+          padding: '0.4rem 0.6rem',
           border: '1px solid var(--primary-green)',
           borderRadius: '6px',
           transition: 'background-color 0.2s'
@@ -175,6 +181,13 @@ const Navbar = () => {
             borderRadius: '6px',
             transition: 'background-color 0.2s'
           }} onClick={() => setIsMenuOpen(false)}>Home</Link>
+          <Link to="/dashboard" style={{
+            padding: '0.75rem 1rem',
+            color: 'var(--text-dark)',
+            textDecoration: 'none',
+            borderRadius: '6px',
+            transition: 'background-color 0.2s'
+          }} onClick={() => setIsMenuOpen(false)}>Dashboard</Link>
           <Link to="/consult-doctor" style={{
             padding: '0.75rem 1rem',
             color: 'var(--text-dark)',
@@ -182,8 +195,6 @@ const Navbar = () => {
             borderRadius: '6px',
             transition: 'background-color 0.2s'
           }} onClick={() => setIsMenuOpen(false)}>Consult Doctor</Link>
-
-
           <Link to="/e-pharmacy" style={{
             padding: '0.75rem 1rem',
             color: 'var(--text-dark)',
@@ -199,6 +210,13 @@ const Navbar = () => {
             transition: 'background-color 0.2s',
             fontWeight: '600'
           }} onClick={() => setIsMenuOpen(false)}>Services</Link>
+          <Link to="/outbreak-radar" style={{
+            padding: '0.75rem 1rem',
+            color: 'var(--text-dark)',
+            textDecoration: 'none',
+            borderRadius: '6px',
+            transition: 'background-color 0.2s'
+          }} onClick={() => setIsMenuOpen(false)}>Outbreak Radar</Link>
           <Link to="/health-insurance" style={{
             padding: '0.75rem 1rem',
             color: 'var(--text-dark)',

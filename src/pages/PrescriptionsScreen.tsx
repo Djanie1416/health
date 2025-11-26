@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import Navbar from '../components/Navbar';
 import Cart, { type CartItem } from '../components/Cart';
 import DeliveryTracker, { type Order } from '../components/DeliveryTracker';
 import PrescriptionManager, { type Prescription } from '../components/PrescriptionManager';
+import ProductCard, { type Product } from '../components/epharmacy/ProductCard';
 
 const PrescriptionsScreen: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -34,21 +34,26 @@ const PrescriptionsScreen: React.FC = () => {
     localStorage.setItem('prescriptions', JSON.stringify(prescriptions));
   }, [prescriptions]);
 
+  // Load products from central service
+  const [products, setProducts] = useState<Product[]>([])
+  useEffect(() => {
+    import('../services/products').then(mod => mod.getProducts(120).then(setProducts))
+  }, [])
+
   // Simulate stock checking
   useEffect(() => {
     const stocks: { [key: string]: { [pharmacy: string]: number } } = {};
-    drugs.forEach(drug => {
+    products.forEach(drug => {
       stocks[drug.id] = {};
-      drug.pharmacies.forEach(pharmacy => {
+      (drug.pharmacies ?? []).forEach(pharmacy => {
         const pharmacyName = pharmacy.split(' - ')[0];
         stocks[drug.id][pharmacyName] = Math.floor(Math.random() * 50) + 1; // Random stock between 1-50
       });
     });
-    // Note: drugStocks state removed, but keeping the logic for potential future use
-  }, []);
+  }, [products]);
 
   const addToCart = (drugId: string) => {
-    const drug = drugs.find(d => d.id === drugId);
+    const drug = products.find(d => d.id === drugId);
     if (!drug) return;
 
     setCart(prevCart => {
@@ -100,58 +105,14 @@ const PrescriptionsScreen: React.FC = () => {
     );
   };
 
-  const drugs = [
-    {
-      id: '1',
-      name: 'Paracetamol 500mg',
-      price: '₵15.00',
-      pharmacies: ['PharmaPlus - ₵15.00', 'MediCare - ₵16.50', 'HealthHub - ₵14.80'],
-      substitutes: ['Ibuprofen 400mg', 'Aspirin 300mg']
-    },
-    {
-      id: '2',
-      name: 'Amoxicillin 500mg',
-      price: '₵25.00',
-      pharmacies: ['PharmaPlus - ₵25.00', 'MediCare - ₵26.00', 'HealthHub - ₵24.50'],
-      substitutes: ['Cephalexin 500mg', 'Azithromycin 500mg']
-    },
-    {
-      id: '3',
-      name: 'Omeprazole 20mg',
-      price: '₵18.00',
-      pharmacies: ['PharmaPlus - ₵18.00', 'MediCare - ₵19.00', 'HealthHub - ₵17.50'],
-      substitutes: ['Pantoprazole 20mg', 'Lansoprazole 15mg']
-    },
-    {
-      id: '4',
-      name: 'Metformin 500mg',
-      price: '₵12.00',
-      pharmacies: ['PharmaPlus - ₵12.00', 'MediCare - ₵13.00', 'HealthHub - ₵11.80'],
-      substitutes: ['Glipizide 5mg', 'Sitagliptin 50mg']
-    },
-    {
-      id: '5',
-      name: 'Amlodipine 5mg',
-      price: '₵20.00',
-      pharmacies: ['PharmaPlus - ₵20.00', 'MediCare - ₵21.00', 'HealthHub - ₵19.50'],
-      substitutes: ['Lisinopril 10mg', 'Losartan 50mg']
-    },
-    {
-      id: '6',
-      name: 'Simvastatin 20mg',
-      price: '₵22.00',
-      pharmacies: ['PharmaPlus - ₵22.00', 'MediCare - ₵23.00', 'HealthHub - ₵21.50'],
-      substitutes: ['Atorvastatin 10mg', 'Pravastatin 20mg']
-    }
-  ];
+  // products loaded from service
 
-  const filteredDrugs = drugs.filter(drug =>
+  const filteredDrugs = products.filter(drug =>
     drug.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
     <div style={{ display: 'grid', gridTemplateRows: 'auto 1fr auto', minHeight: '100vh' }}>
-      <Navbar />
       <div style={{ flex: 1, backgroundColor: '#f8f9fa', padding: '20px' }}>
       <h1 style={{ fontSize: '28px', fontWeight: 'bold', marginBottom: '20px', color: '#333' }}>E-Pharmacy Dashboard</h1>
 
@@ -207,57 +168,9 @@ const PrescriptionsScreen: React.FC = () => {
       </div>
 
       {/* Drugs Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '20px' }}>
         {filteredDrugs.map((drug) => (
-          <div key={drug.id} style={{
-            backgroundColor: '#fff',
-            padding: '20px',
-            borderRadius: '12px',
-            boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-            border: '1px solid #e0e0e0'
-          }}>
-            <h3 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '10px', color: '#333' }}>{drug.name}</h3>
-            <p style={{ fontSize: '18px', fontWeight: 'bold', color: '#28a745', marginBottom: '15px' }}>Price: {drug.price}</p>
-
-            <div style={{ marginBottom: '15px' }}>
-              <h4 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '8px', color: '#555' }}>Available at:</h4>
-              <ul style={{ listStyle: 'none', padding: 0 }}>
-                {drug.pharmacies.map((pharmacy, index) => (
-                  <li key={index} style={{ fontSize: '14px', color: '#666', marginBottom: '4px' }}>
-                    • {pharmacy}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div style={{ marginBottom: '20px' }}>
-              <h4 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '8px', color: '#555' }}>Substitutes:</h4>
-              <ul style={{ listStyle: 'none', padding: 0 }}>
-                {drug.substitutes.map((substitute, index) => (
-                  <li key={index} style={{ fontSize: '14px', color: '#666', marginBottom: '4px' }}>
-                    • {substitute}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <button
-              onClick={() => addToCart(drug.id)}
-              style={{
-                backgroundColor: '#007bff',
-                color: '#fff',
-                padding: '12px 20px',
-                borderRadius: '8px',
-                border: 'none',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                width: '100%',
-                fontSize: '16px'
-              }}
-            >
-              Add to Cart
-            </button>
-          </div>
+          <ProductCard key={drug.id} product={drug} onAdd={addToCart} />
         ))}
       </div>
 

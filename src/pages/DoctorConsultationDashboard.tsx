@@ -2,8 +2,6 @@ import React from 'react';
 import Navbar from '../components/Navbar';
 
 const DoctorConsultationDashboard: React.FC = () => {
-  const [selectedDoctor, setSelectedDoctor] = React.useState<string>('');
-  const [consultationType, setConsultationType] = React.useState<string>('');
 
   const doctors = [
     { name: 'Dr. Sarah Johnson', specialty: 'Cardiologist', rating: 4.9, image: '👩‍⚕️', price: '₵50', availableTimes: '9:00 AM - 5:00 PM' },
