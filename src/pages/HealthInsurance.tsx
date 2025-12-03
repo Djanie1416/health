@@ -20,6 +20,7 @@ interface AccountDetails {
   accountName: string;
   accountNumber: string;
   bankName: string;
+  deductibleAmount: number;
 }
 
 const HealthInsurance: React.FC = () => {
@@ -29,7 +30,8 @@ const HealthInsurance: React.FC = () => {
   const [accountDetails, setAccountDetails] = useState<AccountDetails>({
     accountName: '',
     accountNumber: '',
-    bankName: ''
+    bankName: '',
+    deductibleAmount: 0
   });
   const [showAccountForm, setShowAccountForm] = useState<boolean>(false);
   const [showChat, setShowChat] = useState<boolean>(false);
@@ -100,8 +102,8 @@ const HealthInsurance: React.FC = () => {
   const handleEnroll = () => {
     if (selectedPlan) {
       // Check if account details are filled
-      if (!accountDetails.accountName || !accountDetails.accountNumber || !accountDetails.bankName) {
-        alert('Please fill in your account details before enrolling.');
+      if (!accountDetails.accountName || !accountDetails.accountNumber || !accountDetails.bankName || accountDetails.deductibleAmount <= 0) {
+        alert('Please fill in your account details and deductible amount before enrolling.');
         setShowAccountForm(true);
         return;
       }
@@ -161,6 +163,46 @@ const HealthInsurance: React.FC = () => {
         setChatMessages(prev => [...prev, { sender: 'agent', message: randomResponse }]);
       }, 1000);
     }
+  };
+
+  const handleSubmitEnrollment = () => {
+    if (!selectedPlan) {
+      alert('Please select a plan first.');
+      return;
+    }
+    if (!accountDetails.accountName || !accountDetails.accountNumber || !accountDetails.bankName || accountDetails.deductibleAmount <= 0) {
+      alert('Please fill in all account details before submitting.');
+      return;
+    }
+
+    const plan = insurancePlans.find(p => p.id === selectedPlan);
+    const enrollmentData = {
+      planId: selectedPlan,
+      planName: plan?.name,
+      enrolledDate: new Date().toISOString(),
+      status: 'active',
+      accountDetails: accountDetails
+    };
+    localStorage.setItem('userInsurance', JSON.stringify(enrollmentData));
+    setUserInsurance(enrollmentData);
+
+    // Create deduction account
+    const premiumAmount = parseFloat(plan!.premium.replace('₵', ''));
+    const initialBalance = 0;
+    const history = [{ date: new Date().toISOString(), amount: premiumAmount, description: 'Initial enrollment deduction' }];
+    const nextDeductionDate = new Date();
+    nextDeductionDate.setMonth(nextDeductionDate.getMonth() + 1);
+    const account: DeductionAccount = {
+      balance: initialBalance - premiumAmount,
+      deductionAmount: premiumAmount,
+      nextDeductionDate: nextDeductionDate.toISOString(),
+      history
+    };
+    setDeductionAccount(account);
+    localStorage.setItem('deductionAccount', JSON.stringify(account));
+    localStorage.setItem('accountDetails', JSON.stringify(accountDetails));
+
+    alert(`Successfully enrolled in ${plan?.name}!`);
   };
 
   return (
@@ -359,172 +401,184 @@ const HealthInsurance: React.FC = () => {
               </div>
 
               {selectedPlan && (
-                <>
-                  {showAccountForm && (
-                    <div style={{
-                      backgroundColor: 'white',
-                      padding: '2rem',
-                      borderRadius: '1rem',
-                      boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                      marginBottom: '2rem'
-                    }}>
-                      <h2 style={{
-                        fontSize: '2rem',
-                        fontWeight: '600',
-                        marginBottom: '1rem',
-                        color: 'var(--text-dark)'
-                      }}>Account Details</h2>
-                      <p style={{
-                        fontSize: '1rem',
-                        color: 'var(--text-light)',
-                        marginBottom: '2rem'
-                      }}>
-                        Please provide your account details for premium deductions.
-                      </p>
-                      <div style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                        gap: '1rem',
-                        marginBottom: '2rem'
-                      }}>
-                        <div>
-                          <label style={{
-                            display: 'block',
-                            fontSize: '1rem',
-                            fontWeight: '600',
-                            marginBottom: '0.5rem',
-                            color: 'var(--text-dark)'
-                          }}>Account Name</label>
-                          <input
-                            type="text"
-                            value={accountDetails.accountName}
-                            onChange={(e) => setAccountDetails({ ...accountDetails, accountName: e.target.value })}
-                            style={{
-                              width: '100%',
-                              padding: '0.75rem',
-                              border: '1px solid #ddd',
-                              borderRadius: '0.5rem',
-                              fontSize: '1rem'
-                            }}
-                            placeholder="Enter account name"
-                          />
-                        </div>
-                        <div>
-                          <label style={{
-                            display: 'block',
-                            fontSize: '1rem',
-                            fontWeight: '600',
-                            marginBottom: '0.5rem',
-                            color: 'var(--text-dark)'
-                          }}>Account Number</label>
-                          <input
-                            type="text"
-                            value={accountDetails.accountNumber}
-                            onChange={(e) => setAccountDetails({ ...accountDetails, accountNumber: e.target.value })}
-                            style={{
-                              width: '100%',
-                              padding: '0.75rem',
-                              border: '1px solid #ddd',
-                              borderRadius: '0.5rem',
-                              fontSize: '1rem'
-                            }}
-                            placeholder="Enter account number"
-                          />
-                        </div>
-                        <div>
-                          <label style={{
-                            display: 'block',
-                            fontSize: '1rem',
-                            fontWeight: '600',
-                            marginBottom: '0.5rem',
-                            color: 'var(--text-dark)'
-                          }}>Bank Name</label>
-                          <input
-                            type="text"
-                            value={accountDetails.bankName}
-                            onChange={(e) => setAccountDetails({ ...accountDetails, bankName: e.target.value })}
-                            style={{
-                              width: '100%',
-                              padding: '0.75rem',
-                              border: '1px solid #ddd',
-                              borderRadius: '0.5rem',
-                              fontSize: '1rem'
-                            }}
-                            placeholder="Enter bank name"
-                          />
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setShowAccountForm(false)}
-                        style={{
-                          backgroundColor: 'var(--primary-green)',
-                          color: 'white',
-                          padding: '0.75rem 1.5rem',
-                          border: 'none',
-                          borderRadius: '0.5rem',
-                          fontSize: '1rem',
-                          fontWeight: '600',
-                          cursor: 'pointer',
-                          marginRight: '1rem'
-                        }}
-                      >
-                        Save Details
-                      </button>
-                      <button
-                        onClick={() => setShowAccountForm(false)}
-                        style={{
-                          backgroundColor: '#ccc',
-                          color: 'black',
-                          padding: '0.75rem 1.5rem',
-                          border: 'none',
-                          borderRadius: '0.5rem',
-                          fontSize: '1rem',
-                          fontWeight: '600',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  )}
-
-                  <div style={{
-                    backgroundColor: 'white',
-                    padding: '2rem',
-                    borderRadius: '1rem',
-                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                    textAlign: 'center'
+                <div style={{
+                  backgroundColor: 'white',
+                  padding: '2rem',
+                  borderRadius: '1rem',
+                  boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                  marginBottom: '2rem'
+                }}>
+                  <h2 style={{
+                    fontSize: '2rem',
+                    fontWeight: '600',
+                    marginBottom: '1rem',
+                    color: 'var(--text-dark)'
+                  }}>Account Details</h2>
+                  <p style={{
+                    fontSize: '1rem',
+                    color: 'var(--text-light)',
+                    marginBottom: '2rem'
                   }}>
-                    <h2 style={{
-                      fontSize: '2rem',
-                      fontWeight: '600',
-                      marginBottom: '1rem',
-                      color: 'var(--text-dark)'
-                    }}>Ready to Enroll?</h2>
-                    <p style={{
-                      fontSize: '1rem',
-                      color: 'var(--text-light)',
+                    Please provide your account details for premium deductions.
+                  </p>
+                  <form onSubmit={(e) => { e.preventDefault(); handleSubmitEnrollment(); }}>
+                    <div style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+                      gap: '1rem',
                       marginBottom: '2rem'
                     }}>
-                      Get comprehensive healthcare coverage with minimal out-of-pocket expenses.
-                    </p>
+                      <div>
+                        <label style={{
+                          display: 'block',
+                          fontSize: '1rem',
+                          fontWeight: '600',
+                          marginBottom: '0.5rem',
+                          color: 'var(--text-dark)'
+                        }}>Account Name</label>
+                        <input
+                          type="text"
+                          value={accountDetails.accountName}
+                          onChange={(e) => setAccountDetails({ ...accountDetails, accountName: e.target.value })}
+                          style={{
+                            width: '100%',
+                            padding: '0.75rem',
+                            border: '1px solid #ddd',
+                            borderRadius: '0.5rem',
+                            fontSize: '1rem'
+                          }}
+                          placeholder="Enter account name"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label style={{
+                          display: 'block',
+                          fontSize: '1rem',
+                          fontWeight: '600',
+                          marginBottom: '0.5rem',
+                          color: 'var(--text-dark)'
+                        }}>Account Number</label>
+                        <input
+                          type="text"
+                          value={accountDetails.accountNumber}
+                          onChange={(e) => setAccountDetails({ ...accountDetails, accountNumber: e.target.value })}
+                          style={{
+                            width: '100%',
+                            padding: '0.75rem',
+                            border: '1px solid #ddd',
+                            borderRadius: '0.5rem',
+                            fontSize: '1rem'
+                          }}
+                          placeholder="Enter account number"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label style={{
+                          display: 'block',
+                          fontSize: '1rem',
+                          fontWeight: '600',
+                          marginBottom: '0.5rem',
+                          color: 'var(--text-dark)'
+                        }}>Bank Name</label>
+                        <input
+                          type="text"
+                          value={accountDetails.bankName}
+                          onChange={(e) => setAccountDetails({ ...accountDetails, bankName: e.target.value })}
+                          style={{
+                            width: '100%',
+                            padding: '0.75rem',
+                            border: '1px solid #ddd',
+                            borderRadius: '0.5rem',
+                            fontSize: '1rem'
+                          }}
+                          placeholder="Enter bank name"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label style={{
+                          display: 'block',
+                          fontSize: '1rem',
+                          fontWeight: '600',
+                          marginBottom: '0.5rem',
+                          color: 'var(--text-dark)'
+                        }}>Deductible Amount</label>
+                        <input
+                          type="number"
+                          value={accountDetails.deductibleAmount}
+                          onChange={(e) => setAccountDetails({ ...accountDetails, deductibleAmount: parseFloat(e.target.value) || 0 })}
+                          style={{
+                            width: '100%',
+                            padding: '0.75rem',
+                            border: '1px solid #ddd',
+                            borderRadius: '0.5rem',
+                            fontSize: '1rem'
+                          }}
+                          placeholder="Enter deductible amount"
+                          min="0"
+                          step="0.01"
+                          required
+                        />
+                      </div>
+                    </div>
                     <button
-                      onClick={handleEnroll}
+                      type="submit"
                       style={{
                         backgroundColor: 'var(--primary-green)',
                         color: 'white',
-                        padding: '1rem 2rem',
-                        border: 'none',
+                        padding: '0.75rem 1.5rem',
+                        border: '2px solid #000',
                         borderRadius: '0.5rem',
-                        fontSize: '1.25rem',
+                        fontSize: '1rem',
                         fontWeight: '600',
                         cursor: 'pointer'
                       }}
                     >
-                      Enroll Now
+                      Submit Enrollment
                     </button>
-                  </div>
-                </>
+                  </form>
+                </div>
+              )}
+
+              {selectedPlan && (
+                <div style={{
+                  backgroundColor: 'white',
+                  padding: '2rem',
+                  borderRadius: '1rem',
+                  boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                  textAlign: 'center'
+                }}>
+                  <h2 style={{
+                    fontSize: '2rem',
+                    fontWeight: '600',
+                    marginBottom: '1rem',
+                    color: 'var(--text-dark)'
+                  }}>Ready to Enroll?</h2>
+                  <p style={{
+                    fontSize: '1rem',
+                    color: 'var(--text-light)',
+                    marginBottom: '2rem'
+                  }}>
+                    Get comprehensive healthcare coverage with minimal out-of-pocket expenses.
+                  </p>
+                  <button
+                    onClick={handleEnroll}
+                    style={{
+                      backgroundColor: 'var(--primary-green)',
+                      color: 'white',
+                      padding: '1rem 2rem',
+                      border: 'none',
+                      borderRadius: '0.5rem',
+                      fontSize: '1.25rem',
+                      fontWeight: '600',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Enroll Now
+                  </button>
+                </div>
               )}
             </>
           ) : null}

@@ -1,6 +1,8 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 // product payment handled by PaymentModal -> services/payment
 import PaymentModal from './PaymentModal'
+import { checkInsuranceCoverage } from '../../services/insurance'
+import type { InsuranceCoverage } from '../../services/insurance'
 
 export interface Product {
   id: string
@@ -13,6 +15,43 @@ export interface Product {
 }
 
 const ProductCard: React.FC<{ product: Product; onAdd: (id: string) => void }> = ({ product, onAdd }) => {
+  const [coverage, setCoverage] = useState<InsuranceCoverage | null>(null);
+  const [coverageLoading, setCoverageLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchCoverage = async () => {
+      setCoverageLoading(true);
+      try {
+        const result = await checkInsuranceCoverage(product.id);
+        setCoverage(result.coverage);
+      } catch (error) {
+        console.error('Failed to fetch insurance coverage:', error);
+      } finally {
+        setCoverageLoading(false);
+      }
+    };
+
+    fetchCoverage();
+  }, [product.id]);
+
+  const getCoverageDisplay = () => {
+    if (coverageLoading) return { text: 'Checking...', color: '#6b7280' };
+    if (!coverage) return { text: 'Coverage unknown', color: '#6b7280' };
+
+    switch (coverage.status) {
+      case 'covered':
+        return { text: `Covered (${coverage.coveragePercentage}%)`, color: '#10b981' };
+      case 'partial':
+        return { text: `Partial (${coverage.coveragePercentage}%)`, color: '#f59e0b' };
+      case 'not-covered':
+        return { text: 'Not covered', color: '#ef4444' };
+      default:
+        return { text: 'Coverage unknown', color: '#6b7280' };
+    }
+  };
+
+  const coverageDisplay = getCoverageDisplay();
+
   // reference onAdd so TypeScript counts it as used (passed down to PayAndAddButton)
   void onAdd
   return (
@@ -22,6 +61,9 @@ const ProductCard: React.FC<{ product: Product; onAdd: (id: string) => void }> =
           <div style={{ fontWeight: 700 }}>{product.name}</div>
           <div style={{ color: '#10b981', fontWeight: 800 }}>{product.price}</div>
           <div style={{ color: '#6b7280', fontSize: '.9rem', marginTop: 6 }}>{product.description ?? 'No description available.'}</div>
+          <div style={{ fontSize: '.85rem', marginTop: 4, color: coverageDisplay.color }}>
+            Insurance: {coverageDisplay.text}
+          </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
           <div style={{ fontSize: '.85rem', color: '#6b7280' }}>{product.pharmacies?.length ?? 0} stores</div>
           <div style={{ display: 'flex', gap: 8 }}>

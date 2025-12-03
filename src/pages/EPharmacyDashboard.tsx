@@ -12,6 +12,9 @@ import HealthTips from '../components/epharmacy/HealthTips';
 import UploadPrescription from '../components/epharmacy/UploadPrescription';
 import PharmacyLocator from '../components/epharmacy/PharmacyLocator';
 import VerifyItem from '../components/epharmacy/VerifyItem';
+import InsuranceVerificationModal from '../components/epharmacy/InsuranceVerificationModal';
+import { checkInsuranceCoverage, getUserInsuranceInfo } from '../services/insurance';
+import type { InsuranceCoverage } from '../services/insurance';
 
 const EPharmacyDashboard: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -124,6 +127,8 @@ const EPharmacyDashboard: React.FC = () => {
   const [showUploadModal, setShowUploadModal] = useState(false)
   const [showLocator, setShowLocator] = useState(false)
   const [showVerifyModal, setShowVerifyModal] = useState(false)
+  const [showInsuranceModal, setShowInsuranceModal] = useState(false)
+  const [selectedDrugForInsurance, setSelectedDrugForInsurance] = useState<Product | null>(null)
 
   const toggleReminder = (id: string) => {
     setPrescriptions(prev =>
@@ -139,6 +144,18 @@ const EPharmacyDashboard: React.FC = () => {
 
   return (
     <div style={{ display: 'grid', gridTemplateRows: 'auto 1fr auto', minHeight: '100vh' }}>
+      <style>
+        {`
+          @media (max-width: 768px) {
+            .epharmacy-layout {
+              grid-template-columns: 1fr !important;
+            }
+            .epharmacy-sidebar {
+              display: none !important;
+            }
+          }
+        `}
+      </style>
       <div style={{ flex: 1, backgroundColor: '#f8f9fa', padding: '20px' }}>
       <h1 style={{ fontSize: '28px', fontWeight: 'bold', marginBottom: '20px', color: '#333' }}>E-Pharmacy Dashboard</h1>
 
@@ -157,26 +174,26 @@ const EPharmacyDashboard: React.FC = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
             <div style={{ width: '8px', height: '8px', backgroundColor: '#28a745', borderRadius: '50%', marginTop: '6px', flexShrink: 0 }}></div>
-            <p style={{ fontSize: '16px', color: '#555', margin: 0 }}>Online ordering of prescribed and OTC drugs</p>
+            <p style={{ fontSize: '16px', color: '#555', margin: 0, textAlign: 'center' }}>Online ordering of prescribed and OTC drugs</p>
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
             <div style={{ width: '8px', height: '8px', backgroundColor: '#28a745', borderRadius: '50%', marginTop: '6px', flexShrink: 0 }}></div>
-            <p style={{ fontSize: '16px', color: '#555', margin: 0 }}>Real-time stock checking from nearby pharmacies</p>
+            <p style={{ fontSize: '16px', color: '#555', margin: 0, textAlign: 'center' }}>Real-time stock checking from nearby pharmacies</p>
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
             <div style={{ width: '8px', height: '8px', backgroundColor: '#28a745', borderRadius: '50%', marginTop: '6px', flexShrink: 0 }}></div>
-            <p style={{ fontSize: '16px', color: '#555', margin: 0 }}>Doorstep delivery with tracking</p>
+            <p style={{ fontSize: '16px', color: '#555', margin: 0, textAlign: 'center' }}>Doorstep delivery with tracking</p>
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
             <div style={{ width: '8px', height: '8px', backgroundColor: '#28a745', borderRadius: '50%', marginTop: '6px', flexShrink: 0 }}></div>
-            <p style={{ fontSize: '16px', color: '#555', margin: 0 }}>Refill reminders and prescription management</p>
+            <p style={{ fontSize: '16px', color: '#555', margin: 0, textAlign: 'center' }}>Refill reminders and prescription management</p>
           </div>
         </div>
       </div>
 
       {/* New layout: left sidebar, center content, right tools */}
-      <div style={{ display: 'grid', gridTemplateColumns: '270px 1fr 360px', gap: 18 }}>
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="epharmacy-layout" style={{ display: 'grid', gridTemplateColumns: '180px 1fr 180px', gap: 18 }}>
+        <aside className="epharmacy-sidebar" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <CategoryList onSelect={(c)=>setSearchTerm(c)} />
           <div style={{ background: 'white', padding: 12, borderRadius: 8, border: '1px solid #e5e7eb' }}>
             <h4 style={{ margin: 0 }}>Quick Actions</h4>
@@ -184,6 +201,12 @@ const EPharmacyDashboard: React.FC = () => {
               <button style={{ padding: '10px', borderRadius: 8, background: '#111827', color: '#fff', border: 'none' }}>Refill request</button>
               <button onClick={()=>setShowUploadModal(true)} style={{ padding: '10px', borderRadius: 8, background: '#fff', color: '#111827', border: '1px solid #e5e7eb' }}>Upload prescription</button>
               <button onClick={()=>setShowVerifyModal(true)} style={{ padding: '10px', borderRadius: 8, background: '#fff', color: '#111827', border: '1px solid #e5e7eb' }}>Verify / Scan item</button>
+              <button onClick={()=>{
+                if (products.length > 0) {
+                  setSelectedDrugForInsurance(products[0]);
+                  setShowInsuranceModal(true);
+                }
+              }} style={{ padding: '10px', borderRadius: 8, background: '#10b981', color: '#fff', border: 'none' }}>Check Insurance</button>
               <button onClick={()=>setShowLocator(p=>!p)} style={{ padding: '10px', borderRadius: 8, background: '#fff', color: '#111827', border: '1px solid #e5e7eb' }}>{showLocator ? 'Hide locator' : 'Pharmacy locator'}</button>
             </div>
           </div>
@@ -225,7 +248,9 @@ const EPharmacyDashboard: React.FC = () => {
           {/* Product list */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 14 }}>
             {filteredDrugs.map(d => (
-              <ProductCard key={d.id} product={d} onAdd={addToCart} />
+              <div key={d.id} style={d.name.toLowerCase().includes('diabetes') ? { transform: 'scale(0.9) translateX(-50px)' } : {}}>
+                <ProductCard product={d} onAdd={addToCart} />
+              </div>
             ))}
           </div>
 
@@ -236,12 +261,12 @@ const EPharmacyDashboard: React.FC = () => {
           )}
         </main>
 
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ position: 'sticky', top: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <Cart items={cart} onAdd={addToCart} onRemove={removeFromCart} onCheckout={checkout} />
+        <aside className="epharmacy-sidebar" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <OrderHistoryPanel orders={orders} />
             <PharmacistAssistant />
             <DeliveryTracker orders={orders} onUpdateOrder={updateOrder} />
+            <Cart items={cart} onAdd={addToCart} onRemove={removeFromCart} onCheckout={checkout} />
           </div>
         </aside>
       </div>
@@ -263,6 +288,16 @@ const EPharmacyDashboard: React.FC = () => {
       />
       <UploadPrescription open={showUploadModal} onClose={()=>setShowUploadModal(false)} onUpload={(p)=>{ addPrescription(p); }} />
       <VerifyItem open={showVerifyModal} onClose={()=>setShowVerifyModal(false)} />
+      <InsuranceVerificationModal
+        open={showInsuranceModal}
+        onClose={() => {
+          setShowInsuranceModal(false);
+          setSelectedDrugForInsurance(null);
+        }}
+        drugId={selectedDrugForInsurance?.id || ''}
+        drugName={selectedDrugForInsurance?.name || ''}
+        drugPrice={selectedDrugForInsurance?.price || ''}
+      />
       </div>
     </div>
   );

@@ -48,4 +48,10 @@ export async function processMomoPayment(amountCents: number, network: MomoNetwo
   return { success: true, transactionId: `MOMO-${network}-${amountCents}-${Date.now()}`, message: 'MOMO payment confirmed' }
 }
 
-export default { processCardPayment, processMomoPayment }
+export async function processRefund(transactionId: string, amountCents: number, reason: string): Promise<PaymentResult> {
+  await new Promise(res => setTimeout(res, randomDelay()))
+  if (Math.random() < 0.05) return { success: false, message: 'Refund processing failed' }
+  return { success: true, transactionId: `REFUND-${transactionId}-${Date.now()}`, message: 'Refund processed successfully' }
+}
+
+export default { processCardPayment, processMomoPayment, processRefund }

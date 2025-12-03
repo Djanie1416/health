@@ -49,7 +49,7 @@ const ConsultDoctor = () => {
   };
 
   return (
-    <div style={{ background: '#f3f7fb', overflowX: 'hidden' }}>
+    <div style={{ background: '#f3f7fb', overflowX: 'hidden', fontFamily: '"Times New Roman", Times, serif' }}>
       {/* Hero Section */}
       <section style={{
         textAlign: 'center',
@@ -58,8 +58,11 @@ const ConsultDoctor = () => {
         color: '#0d47a1',
         animation: 'fadeDown 1.2s ease'
       }}>
-        <h1 style={{ fontSize: '3em', marginBottom: '15px' }}>Consult Our Certified Doctors 👨‍⚕️</h1>
-        <p style={{ fontSize: '1.1em', color: '#333' }}>Choose from our top specialists for chat or video consultations — anytime, anywhere.</p>
+        {/* Narrow centered hero card */}
+        <div style={{ maxWidth: 920, margin: '0 auto', padding: '36px 28px', borderRadius: 18, background: 'rgba(255,255,255,0.9)', boxShadow: '0 6px 30px rgba(2,6,23,0.06)' }}>
+          <h1 style={{ fontSize: '2.4em', marginBottom: '12px' }}>Consult Our Certified Doctors 👨‍⚕️</h1>
+          <p style={{ fontSize: '1.05em', color: '#333', margin: 0 }}>Choose from our top specialists for chat or video consultations — anytime, anywhere.</p>
+        </div>
       </section>
 
       {/* Doctors Section */}
@@ -79,7 +82,7 @@ const ConsultDoctor = () => {
           textAlign: 'center',
           transition: 'all 0.4s ease'
         }}>
-          <img src="https://randomuser.me/api/portraits/men/21.jpg" alt="" style={{
+          <img src="https://images.unsplash.com/photo-1531123414780-f8f20f81b61c?auto=format&fit=crop&w=400&q=80" alt="Dr. Kwame Mensah" style={{
             width: '100px',
             height: '100px',
             borderRadius: '50%',
@@ -114,7 +117,7 @@ const ConsultDoctor = () => {
           textAlign: 'center',
           transition: 'all 0.4s ease'
         }}>
-          <img src="https://randomuser.me/api/portraits/women/22.jpg" alt="" style={{
+          <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80" alt="Dr. Akosua Ofori" style={{
             width: '100px',
             height: '100px',
             borderRadius: '50%',
@@ -149,7 +152,7 @@ const ConsultDoctor = () => {
           textAlign: 'center',
           transition: 'all 0.4s ease'
         }}>
-          <img src="https://randomuser.me/api/portraits/men/23.jpg" alt="" style={{
+          <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80" alt="Dr. Michael Owusu" style={{
             width: '100px',
             height: '100px',
             borderRadius: '50%',
@@ -184,7 +187,7 @@ const ConsultDoctor = () => {
           textAlign: 'center',
           transition: 'all 0.4s ease'
         }}>
-          <img src="https://randomuser.me/api/portraits/women/24.jpg" alt="" style={{
+          <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80" alt="Dr. Yaa Boateng" style={{
             width: '100px',
             height: '100px',
             borderRadius: '50%',
@@ -219,7 +222,7 @@ const ConsultDoctor = () => {
           textAlign: 'center',
           transition: 'all 0.4s ease'
         }}>
-          <img src="https://randomuser.me/api/portraits/men/25.jpg" alt="" style={{
+          <img src="https://images.unsplash.com/photo-1554151228-14d9def656e4?auto=format&fit=crop&w=400&q=80" alt="Dr. Emmanuel Tetteh" style={{
             width: '100px',
             height: '100px',
             borderRadius: '50%',
@@ -254,7 +257,7 @@ const ConsultDoctor = () => {
           textAlign: 'center',
           transition: 'all 0.4s ease'
         }}>
-          <img src="https://randomuser.me/api/portraits/women/26.jpg" alt="" style={{
+          <img src="https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?auto=format&fit=crop&w=400&q=80" alt="Dr. Ama Larbi" style={{
             width: '100px',
             height: '100px',
             borderRadius: '50%',
@@ -289,7 +292,7 @@ const ConsultDoctor = () => {
           textAlign: 'center',
           transition: 'all 0.4s ease'
         }}>
-          <img src="https://randomuser.me/api/portraits/men/27.jpg" alt="" style={{
+          <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80" alt="Dr. Felix Aidoo" style={{
             width: '100px',
             height: '100px',
             borderRadius: '50%',
@@ -324,7 +327,7 @@ const ConsultDoctor = () => {
           textAlign: 'center',
           transition: 'all 0.4s ease'
         }}>
-          <img src="https://randomuser.me/api/portraits/women/28.jpg" alt="" style={{
+          <img src="https://images.unsplash.com/photo-1547423876-1f2a3a1c60a1?auto=format&fit=crop&w=400&q=80" alt="Dr. Rose Abena" style={{
             width: '100px',
             height: '100px',
             borderRadius: '50%',
@@ -359,7 +362,7 @@ const ConsultDoctor = () => {
           textAlign: 'center',
           transition: 'all 0.4s ease'
         }}>
-          <img src="https://randomuser.me/api/portraits/men/29.jpg" alt="" style={{
+          <img src="https://images.unsplash.com/photo-1542089363-9a30dbdfd9c2?auto=format&fit=crop&w=400&q=80" alt="Dr. Samuel Amankwah" style={{
             width: '100px',
             height: '100px',
             borderRadius: '50%',
@@ -394,7 +397,7 @@ const ConsultDoctor = () => {
           textAlign: 'center',
           transition: 'all 0.4s ease'
         }}>
-          <img src="https://randomuser.me/api/portraits/women/30.jpg" alt="" style={{
+          <img src="https://images.unsplash.com/photo-1524504388940-262c2f1b5a3b?auto=format&fit=crop&w=400&q=80" alt="Dr. Nana Serwaa" style={{
             width: '100px',
             height: '100px',
             borderRadius: '50%',
@@ -765,7 +768,6 @@ const ConsultDoctor = () => {
       )}
 
 
-      <Footer />
     </div>
   );
 };

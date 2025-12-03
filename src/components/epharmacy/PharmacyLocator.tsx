@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import type { Product } from './ProductCard'
 
 type Place = { id: string, name: string, lat: number, lon: number, address: string }
 
@@ -23,6 +24,29 @@ const PharmacyLocator: React.FC = () => {
   const [location, setLocation] = useState<{lat:number,lon:number} | null>(null)
   const [nearby, setNearby] = useState<Place[] | null>(null)
   const [error, setError] = useState<string| null>(null)
+  const [products, setProducts] = useState<Product[]>([])
+  const [stocks, setStocks] = useState<{ [key: string]: { [pharmacy: string]: number } }>({})
+
+  // Load products and simulate stock
+  useEffect(() => {
+    import('../../services/products').then(mod => {
+      mod.getProducts(160).then(setProducts)
+    })
+  }, [])
+
+  useEffect(() => {
+    if (products.length > 0) {
+      const newStocks: { [key: string]: { [pharmacy: string]: number } } = {};
+      products.forEach(drug => {
+        newStocks[drug.id] = {};
+        (drug.pharmacies ?? []).forEach((pharmacy: string) => {
+          const pharmacyName = pharmacy.split(' - ')[0];
+          newStocks[drug.id][pharmacyName] = Math.floor(Math.random() * 50) + 1; // Random stock between 1-50
+        });
+      });
+      setStocks(newStocks);
+    }
+  }, [products])
 
   const findNearby = () => {
     setError(null)
@@ -57,18 +81,26 @@ const PharmacyLocator: React.FC = () => {
         <div style={{ marginTop: 8 }}>
           <div style={{ fontSize: '.9rem', color: '#6b7280' }}>Your location: {location.lat.toFixed(4)}, {location.lon.toFixed(4)}</div>
           <ul style={{ listStyle: 'none', padding: 0, marginTop: 8 }}>
-            {nearby.map(p => (
-              <li key={p.id} style={{ border: '1px solid #eee', padding: 8, borderRadius: 8, marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <div style={{ fontWeight: 700 }}>{p.name}</div>
-                  <div style={{ color: '#6b7280', fontSize: '.9rem' }}>{p.address}</div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '.9rem', color: '#6b7280' }}>{distanceKm(location.lat, location.lon, p.lat, p.lon).toFixed(1)} km</div>
-                  <a href={`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 6, padding: '6px 10px', borderRadius: 8, background: '#111827', color: '#fff', textDecoration: 'none' }}>Open in maps</a>
-                </div>
-              </li>
-            ))}
+            {nearby.map(p => {
+              const availableDrugs = products.filter(drug => stocks[drug.id] && stocks[drug.id][p.name] > 0);
+              return (
+                <li key={p.id} style={{ border: '1px solid #eee', padding: 8, borderRadius: 8, marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div>
+                    <div style={{ fontWeight: 700 }}>{p.name}</div>
+                    <div style={{ color: '#6b7280', fontSize: '.9rem' }}>{p.address}</div>
+                    {availableDrugs.length > 0 && (
+                      <div style={{ marginTop: 4, fontSize: '.8rem', color: '#10b981' }}>
+                        Available drugs: {availableDrugs.map(d => d.name).join(', ')}
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '.9rem', color: '#6b7280' }}>{distanceKm(location.lat, location.lon, p.lat, p.lon).toFixed(1)} km</div>
+                    <a href={`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 6, padding: '6px 10px', borderRadius: 8, background: '#111827', color: '#fff', textDecoration: 'none' }}>Open in maps</a>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}

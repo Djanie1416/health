@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import SocialMediaSidebar from './components/SocialMediaSidebar.tsx';
+import Footer from './components/Footer.jsx';
 import HomeScreen from './pages/HomeScreen';
 import Welcome from './pages/Welcome';
 import Login from './pages/Login';
@@ -15,14 +15,16 @@ import Contact from './pages/Contact';
 import ConsultDoctor from './pages/ConsultDoctor';
 import HealthInsurance from './pages/HealthInsurance';
 import OutbreakRadar from './pages/OutbreakRadar';
-import DigitalTwin from './pages/DigitalTwin';
+import AdminDashboard from './pages/AdminDashboard';
+import LabTechnicianDashboard from './pages/LabTechnicianDashboard';
+
 
 function App() {
   return (
     <Router>
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
         <Navbar />
-        <div style={{ flex: 1, position: 'relative' }}>
+        <div style={{ flex: 1, position: 'relative', paddingTop: '80px' }}>
           <Routes>
             <Route path="/" element={<HomeScreen />} />
             <Route path="/welcome" element={<Welcome />} />
@@ -37,11 +39,13 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/consult-doctor" element={<ConsultDoctor />} />
             <Route path="/health-insurance" element={<HealthInsurance />} />
-            <Route path="/digital-twin" element={<DigitalTwin />} />
+
             <Route path="/outbreak-radar" element={<OutbreakRadar />} />
+            <Route path="/admin-dashboard" element={<AdminDashboard />} />
+            <Route path="/lab-technician-dashboard" element={<LabTechnicianDashboard />} />
           </Routes>
-          <SocialMediaSidebar />
         </div>
+        <Footer />
       </div>
     </Router>
   );

@@ -1,6 +1,17 @@
 import React, { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
 
+interface LabTest {
+  id: number;
+  testName: string;
+  status: 'pending' | 'in_progress' | 'completed';
+  dateBooked: string;
+  dateCompleted?: string;
+  results?: string;
+  technician?: string;
+  urgent?: boolean;
+}
+
 interface UserData {
   age: number;
   vitals: {
@@ -17,6 +28,7 @@ interface UserData {
   };
   symptoms: string[];
   medicalHistory: string[];
+  labTests: LabTest[];
 }
 
 const mockUserData: UserData = {
@@ -35,6 +47,26 @@ const mockUserData: UserData = {
   },
   symptoms: ['Occasional headaches', 'Fatigue'],
   medicalHistory: ['Hypertension diagnosis 2 years ago', 'Appendectomy at age 25'],
+  labTests: [
+    {
+      id: 1,
+      testName: 'Blood Test',
+      status: 'completed',
+      dateBooked: '2023-10-01',
+      dateCompleted: '2023-10-03',
+      results: 'Normal',
+      technician: 'Dr. Smith',
+      urgent: false,
+    },
+    {
+      id: 2,
+      testName: 'Urine Test',
+      status: 'in_progress',
+      dateBooked: '2023-10-05',
+      technician: 'Dr. Johnson',
+      urgent: true,
+    },
+  ],
 };
 
 interface MockDataContextType {

@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { checkInsuranceCoverage, calculateDeductedAmount, getUserInsuranceInfo } from '../services/insurance';
+import type { InsuranceCoverage } from '../services/insurance';
 
 export interface CartItem {
   id: string;
@@ -18,8 +20,60 @@ const Cart: React.FC<CartProps> = ({ items, onAdd, onRemove, onCheckout }) => {
   const [showDeliveryForm, setShowDeliveryForm] = useState(false);
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [deliveryTime, setDeliveryTime] = useState('');
+  const [coverages, setCoverages] = useState<{ [drugId: string]: InsuranceCoverage }>({});
+  const [userInsurance, setUserInsurance] = useState<{ hasInsurance: boolean; currentOutOfPocket: number }>({ hasInsurance: false, currentOutOfPocket: 0 });
 
-  const total = items.reduce((sum, item) => sum + parseFloat(item.price.replace('₵', '')) * item.quantity, 0);
+  useEffect(() => {
+    const fetchUserInsurance = async () => {
+      try {
+        const insuranceInfo = await getUserInsuranceInfo();
+        setUserInsurance({ hasInsurance: insuranceInfo.hasInsurance, currentOutOfPocket: insuranceInfo.currentOutOfPocket });
+      } catch (error) {
+        console.error('Failed to fetch user insurance:', error);
+      }
+    };
+
+    const fetchCoverages = async () => {
+      const newCoverages: { [drugId: string]: InsuranceCoverage } = {};
+      for (const item of items) {
+        if (!coverages[item.id]) {
+          try {
+            const result = await checkInsuranceCoverage(item.id);
+            newCoverages[item.id] = result.coverage;
+          } catch (error) {
+            console.error(`Failed to fetch coverage for ${item.id}:`, error);
+          }
+        }
+      }
+      if (Object.keys(newCoverages).length > 0) {
+        setCoverages(prev => ({ ...prev, ...newCoverages }));
+      }
+    };
+
+    fetchUserInsurance();
+    fetchCoverages();
+  }, [items]);
+
+  const calculateTotalWithInsurance = () => {
+    if (!userInsurance.hasInsurance) {
+      return items.reduce((sum, item) => sum + parseFloat(item.price.replace('₵', '')) * item.quantity, 0);
+    }
+
+    let total = 0;
+    for (const item of items) {
+      const price = parseFloat(item.price.replace('₵', ''));
+      const coverage = coverages[item.id];
+      if (coverage) {
+        const deduction = calculateDeductedAmount(price, coverage, userInsurance.currentOutOfPocket);
+        total += deduction.finalAmount * item.quantity;
+      } else {
+        total += price * item.quantity;
+      }
+    }
+    return total;
+  };
+
+  const total = calculateTotalWithInsurance();
 
   const handleCheckoutClick = () => {
     if (items.length === 0) return;

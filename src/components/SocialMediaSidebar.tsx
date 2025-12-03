@@ -40,59 +40,26 @@ const SocialMediaSidebar: React.FC = () => {
     >
       <h3 className="text-lg font-semibold mb-3" style={{ color: '#0f172a' }}>Follow us</h3>
 
-      <ul style={{ display: 'flex', flexDirection: 'column', gap: 8, margin: 0, padding: 0 }}>
-        <li>
-          <a
-            href="https://www.facebook.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 focus:outline-none"
-            style={{ color: '#0f172a', textDecoration: 'none' }}
-          >
-            {ICONS.facebook}
-            <span style={{ fontSize: 14, fontWeight: 600 }}>Facebook</span>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, margin: 0, padding: 0 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} aria-hidden>
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 999, background: '#f3f4f6', textDecoration: 'none', color: '#0f172a', fontWeight: 700 }}>
+            {ICONS.facebook} Facebook
           </a>
-        </li>
 
-        <li>
-          <a
-            href="https://twitter.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 focus:outline-none"
-            style={{ color: '#0f172a', textDecoration: 'none' }}
-          >
-            {ICONS.twitter}
-            <span style={{ fontSize: 14, fontWeight: 600 }}>Twitter</span>
+          <a href="https://twitter.com/" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 999, background: '#f3f4f6', textDecoration: 'none', color: '#0f172a', fontWeight: 700 }}>
+            {ICONS.twitter} Twitter
           </a>
-        </li>
 
-        <li>
-          <a
-            href="https://instagram.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 focus:outline-none"
-            style={{ color: '#0f172a', textDecoration: 'none' }}
-          >
-            {ICONS.instagram}
-            <span style={{ fontSize: 14, fontWeight: 600 }}>Instagram</span>
+          <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 999, background: '#f3f4f6', textDecoration: 'none', color: '#0f172a', fontWeight: 700 }}>
+            {ICONS.instagram} Instagram
           </a>
-        </li>
 
-        <li>
-          <a
-            href="https://www.youtube.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 focus:outline-none"
-            style={{ color: '#0f172a', textDecoration: 'none' }}
-          >
-            {ICONS.youtube}
-            <span style={{ fontSize: 14, fontWeight: 600 }}>YouTube</span>
+          <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 999, background: '#f3f4f6', textDecoration: 'none', color: '#0f172a', fontWeight: 700 }}>
+            {ICONS.youtube} YouTube
           </a>
-        </li>
-      </ul>
+        </div>
+
+      </div>
     </nav>
   );
 };
